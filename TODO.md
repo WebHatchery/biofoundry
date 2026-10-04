@@ -1,5 +1,9 @@
 # Biofoundry TODO
 
+The proposed post-demo chapter and its ordered implementation slices are in
+[`The Heartgrove content plan`](docs/phase-two/CONTENT_PLAN.md). Its UI
+dependencies refer to the existing tasks below; none is closed by the plan.
+
 - [ ] Finish moving player-facing labels, notifications, and dynamic message
   templates into typed JSON (`CODE_STANDARDS.md` §5.3). Start with
   `src/game/messages.rs`, `src/game/persistence.rs`, `src/ui/menu.rs`, and

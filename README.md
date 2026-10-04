@@ -26,6 +26,16 @@ The documentation set is indexed at
 These documents replace the prototype-era design history and completed task
 ledger. Runtime facts and balance values remain owned by `assets/data/*.json`.
 
+## Next content stage
+
+The proposed second chapter, **The Heartgrove**, continues after the Colossal
+Worm awakening with a new cavern, living resin production, a Lantern Moth,
+spore management, and a restoration finale. The
+[`next content stage plan`](docs/phase-two/CONTENT_PLAN.md) defines its scope,
+progression, save continuity, implementation order, and release gates. It is
+a proposal; the existing optional Worm Road and Wormsong content remains
+part of the current build, and Phase One's open acceptance checks remain open.
+
 ## Run
 
 Build a Material Stockpile by tapping **Build → Stockpile**, then open floor
