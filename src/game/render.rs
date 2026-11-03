@@ -29,7 +29,7 @@ impl Game {
                     self.save_exists,
                     self.settings_open,
                     self.confirm_new_warren,
-                    self.audio.volume(),
+                    &self.settings,
                 );
                 end_virtual_ui_frame();
                 actions

@@ -314,4 +314,4 @@ typed-JSON task above. Do not recreate the old permanent dashboard.
 
 ## Settings and display
 
-- [ ] Add a Fullscreen toggle to the existing Settings panel and persist/apply the player's choice.
+- [x] Add a Fullscreen toggle to the existing Settings panel and persist/apply the player's choice.

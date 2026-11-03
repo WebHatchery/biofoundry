@@ -581,6 +581,15 @@ impl Game {
                 self.settings_open = !self.settings_open;
                 self.audio.play(Sfx::Select);
             }
+            UiAction::ToggleFullscreen => {
+                self.settings.toggle_fullscreen();
+                self.settings.sfx_volume = self.audio.volume();
+                if let Err(error) = self.settings.save(&self.data.config.game_name) {
+                    self.notifications
+                        .danger(format!("Settings could not be saved: {error}"));
+                }
+                self.audio.play(Sfx::Select);
+            }
             UiAction::ToggleHelp => {
                 self.help_open = !self.help_open;
                 self.hud_panel = None;
@@ -621,6 +630,7 @@ impl Game {
             UiAction::AdjustVolume(steps) => {
                 let volume = (self.audio.volume() * 10.0 + steps as f32).round() / 10.0;
                 self.audio.set_volume(volume);
+                self.settings.sfx_volume = volume;
                 self.audio.save_settings(&self.data.config.game_name);
                 self.audio.play(Sfx::Select);
             }

@@ -4,6 +4,7 @@ use crate::data::GameData;
 use crate::ui::{UiAction, LOGICAL_HEIGHT, LOGICAL_WIDTH};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::*;
+use macroquad_toolkit::settings::GameSettings;
 use macroquad_toolkit::ui::{
     draw_ui_text_ex, note_neighbour, note_target, touch_area_for_scale, Pointer, VirtualUi,
 };
@@ -30,7 +31,7 @@ pub fn draw(
     save_exists: bool,
     settings_open: bool,
     confirm_new_warren: bool,
-    sfx_volume: f32,
+    settings: &GameSettings,
 ) -> Vec<UiAction> {
     let mut actions = Vec::new();
     let mouse = ui.mouse_position();
@@ -57,7 +58,7 @@ pub fn draw(
     );
 
     if settings_open {
-        draw_settings_panel(mouse, ui.scale, sfx_volume, &mut actions);
+        draw_settings_panel(mouse, ui.scale, settings, &mut actions);
     } else {
         let x = LOGICAL_WIDTH * 0.5 - 130.0;
         let compact = ui.scale.is_finite() && ui.scale < 0.9;
@@ -199,14 +200,14 @@ pub fn draw_backdrop(sprites: &MenuSprites) {
 pub fn draw_settings_panel(
     mouse: Vec2,
     ui_scale: f32,
-    sfx_volume: f32,
+    settings: &GameSettings,
     actions: &mut Vec<UiAction>,
 ) {
     let compact = ui_scale.is_finite() && ui_scale < 0.9;
     let panel = if compact {
-        Rect::new(LOGICAL_WIDTH * 0.5 - 210.0, 270.0, 420.0, 260.0)
+        Rect::new(LOGICAL_WIDTH * 0.5 - 210.0, 220.0, 420.0, 360.0)
     } else {
-        Rect::new(LOGICAL_WIDTH * 0.5 - 170.0, 316.0, 340.0, 168.0)
+        Rect::new(LOGICAL_WIDTH * 0.5 - 170.0, 282.0, 340.0, 236.0)
     };
     draw_surface_with_title(
         panel,
@@ -240,13 +241,13 @@ pub fn draw_settings_panel(
             stepper_height,
         ),
         "-",
-        sfx_volume > 0.0,
+        settings.sfx_volume > 0.0,
         mouse,
     ) {
         actions.push(UiAction::AdjustVolume(-1));
     }
     draw_text_centered_in_box_ex(
-        &format!("{:.0}%", sfx_volume * 100.0),
+        &format!("{:.0}%", settings.sfx_volume * 100.0),
         if compact {
             panel.x + 174.0
         } else {
@@ -269,10 +270,36 @@ pub fn draw_settings_panel(
             stepper_height,
         ),
         "+",
-        sfx_volume < 1.0,
+        settings.sfx_volume < 1.0,
         mouse,
     ) {
         actions.push(UiAction::AdjustVolume(1));
+    }
+
+    let fullscreen_y = y + stepper_height + if compact { 20.0 } else { 14.0 };
+    draw_ui_text_ex(
+        "Fullscreen",
+        panel.x + 20.0,
+        fullscreen_y + if compact { 40.0 } else { 20.0 },
+        TextStyle::new(17.0, dark::TEXT).params(),
+    );
+    let fullscreen_button_width = if compact { 210.0 } else { 150.0 };
+    let fullscreen_button_height = if compact { 72.0 } else { 30.0 };
+    if menu_button(
+        Rect::new(
+            panel.right() - fullscreen_button_width - 20.0,
+            fullscreen_y,
+            fullscreen_button_width,
+            fullscreen_button_height,
+        ),
+        &format!(
+            "Fullscreen: {}",
+            if settings.fullscreen { "On" } else { "Off" }
+        ),
+        true,
+        mouse,
+    ) {
+        actions.push(UiAction::ToggleFullscreen);
     }
 
     if menu_button(

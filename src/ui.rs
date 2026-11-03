@@ -125,6 +125,7 @@ pub enum UiAction {
     Load,
     /// Open/close the settings panel on the title menu.
     ToggleSettings,
+    ToggleFullscreen,
     /// Open/close the revisitable warren field guide.
     ToggleHelp,
     /// Open/close the recent-events view from the field guide.

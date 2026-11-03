@@ -19,6 +19,7 @@ use macroquad_toolkit::notifications::{
 };
 use macroquad_toolkit::persistence::{slot_backup_exists, slot_exists};
 use macroquad_toolkit::prelude::{begin_virtual_ui_frame, dark, end_virtual_ui_frame, InputState};
+use macroquad_toolkit::settings::GameSettings;
 mod messages;
 pub use messages::{
     advanced_building_hidden, auto_load_notice, auto_resupply_notice, auto_return_notice,
@@ -50,6 +51,7 @@ pub struct Game {
     events: EventBus<UiAction>,
     notifications: NotificationManager,
     audio: Audio,
+    settings: GameSettings,
     /// Real time not yet consumed by fixed-step sim ticks.
     accumulator: f32,
     /// Edge detector for the famine warning toast.
@@ -114,6 +116,16 @@ impl Game {
         let camera = Camera2D::with_config(vec2(0.0, 0.0), 1.0, input::camera_config(&data, 1.0));
         let mut audio = Audio::load().await;
         audio.load_settings(&data.config.game_name);
+        let mut settings = GameSettings::load(&data.config.game_name);
+        settings.sfx_volume = audio.volume();
+        let capture_mode = macroquad_toolkit::capture::capture_requested("BIOFOUNDRY");
+        if capture_mode || cfg!(target_arch = "wasm32") {
+            settings.fullscreen = false;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if !capture_mode {
+            settings.apply_display();
+        }
         let save_exists = persistence::save_slot_available(
             slot_exists(&data.config.game_name, &data.config.save_slot),
             slot_backup_exists(&data.config.game_name, &data.config.save_slot),
@@ -127,6 +139,7 @@ impl Game {
             events: EventBus::new(),
             notifications: NotificationManager::new(),
             audio,
+            settings,
             accumulator: 0.0,
             famine_announced: false,
             last_camera: (vec2(0.0, 0.0), 1.0),
