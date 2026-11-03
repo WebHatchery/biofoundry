@@ -311,3 +311,7 @@ typed-JSON task above. Do not recreate the old permanent dashboard.
   `publish.ps1` without parameters after meaningful UI implementation and
   report its result. Automated target checks supplement live touch evidence;
   first-time-player comprehension remains the separate PLAYTEST_PLAN gate.
+
+## Settings and display
+
+- [ ] Add a Fullscreen toggle to the existing Settings panel and persist/apply the player's choice.
