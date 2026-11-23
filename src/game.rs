@@ -108,6 +108,15 @@ pub struct Game {
 }
 
 impl Game {
+    pub fn analytics_tutorial_complete(&self) -> bool {
+        matches!(&self.state, GameState::Warren(session)
+            if !self.data.tutorial.is_empty() && session.tutorial_step >= self.data.tutorial.len())
+    }
+
+    pub fn analytics_playing(&self) -> bool {
+        matches!(self.state, GameState::Warren(_)) && !self.paused && !self.settings_open
+    }
+
     pub async fn new() -> Self {
         let data = GameData::load().unwrap_or_else(|err| {
             panic!("Biofoundry embedded data failed to load: {}", err);
