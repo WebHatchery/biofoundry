@@ -56,12 +56,14 @@ pub struct Audio {
 
 impl Audio {
     /// Loads every SFX from the registered loose-file asset set. Missing
-    /// sounds are skipped silently.
+    /// sounds are reported and skipped so other effects remain available.
     pub async fn load() -> Self {
         let mut manager = SoundManager::new();
         manager.sfx_volume = 0.6;
         for sfx in Sfx::ALL {
-            let _ = manager.load_sound(sfx, sfx.file()).await;
+            if let Err(error) = manager.load_sound(sfx, sfx.file()).await {
+                macroquad::logging::warn!("Audio unavailable for {}: {error}", sfx.file());
+            }
         }
         Self { manager }
     }
