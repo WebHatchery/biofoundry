@@ -628,11 +628,7 @@ fn priority_order(priority: CargoPriority) -> [CargoKind; 3] {
     }
 }
 
-pub fn tick_transit(
-    session: &mut GameSession,
-    data: &GameData,
-    dt: f32,
-) -> Option<TransitCompletion> {
+pub fn tick_transit(session: &mut GameSession, dt: f32) -> Option<TransitCompletion> {
     let mut transit = session.worm_transit.take()?;
     if !session.worm_awake
         || !session
@@ -683,7 +679,6 @@ pub fn tick_transit(
             }
         }
     }
-    let _ = data;
     Some(TransitCompletion {
         direction,
         cargo_units: transit

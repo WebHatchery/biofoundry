@@ -89,11 +89,7 @@ fn automatic_loads_rotate_when_multiple_routes_can_receive_cargo() {
         outposts::start_auto_load_if_ready(&mut session, &data),
         Some(first_pos)
     );
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     session.economy.ore_stock = 1;
 
     assert_eq!(

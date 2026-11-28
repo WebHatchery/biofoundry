@@ -162,7 +162,7 @@ pub fn tick(session: &mut GameSession, data: &GameData) -> TickReport {
         }
     }
     let transit_target = session.worm_transit.as_ref().map(|transit| transit.outpost);
-    let transit_completed = outposts::tick_transit(session, data, dt);
+    let transit_completed = outposts::tick_transit(session, dt);
     let transit_failed = transit_target.filter(|_| {
         session.worm_transit.is_none()
             && transit_completed.is_none()

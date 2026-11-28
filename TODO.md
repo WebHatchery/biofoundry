@@ -30,10 +30,6 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   `src/game/messages.rs`, `src/game/persistence.rs`, `src/ui/menu.rs`, and HUD modules into
   validated JSON; derive quoted amounts from the same rules used by actions.
 
-- [ ] **P2 — Remove obsolete outpost plumbing.** Remove the unused `data` parameter/suppression from
-  `src/simulation/outposts.rs::tick_transit` and update callers. Keep transit, supply, and
-  route-failure responsibilities separate.
-
 - [ ] **P2 — Reconcile Phase One documentation.** Preserve already implemented objective,
   food-trend, help, and touch-target work when updating the production plan. Replace outdated
   mandatory-publish/test instructions with the current local validation policy and keep outstanding

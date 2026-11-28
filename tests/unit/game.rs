@@ -262,7 +262,6 @@ fn loaded_session_validation_accepts_remote_transit_states() {
 
     biofoundry::simulation::outposts::tick_transit(
         &mut session,
-        &data,
         data.balance.worm_transit_time_sec + 0.1,
     );
     validate_loaded_session(&session, &data).expect("arrived remote crew should be loadable");

@@ -259,11 +259,7 @@ fn worm_transit_accepts_food_only_and_returns_crew_without_cargo() {
         &data,
         outpost_pos
     ));
-    outposts::tick_transit(
-        &mut food_session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut food_session, data.balance.worm_transit_time_sec + 0.1);
     assert_eq!(
         food_session.outposts[0].cargo.get(&Good::CookedFood),
         Some(&5)
@@ -279,11 +275,7 @@ fn worm_transit_accepts_food_only_and_returns_crew_without_cargo() {
         &data,
         outpost_pos
     ));
-    outposts::tick_transit(
-        &mut crew_session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut crew_session, data.balance.worm_transit_time_sec + 0.1);
     assert_eq!(
         crew_session.outposts[0].crew.len(),
         data.balance.outpost_capacity as usize
@@ -293,11 +285,7 @@ fn worm_transit_accepts_food_only_and_returns_crew_without_cargo() {
         &data,
         outpost_pos
     ));
-    outposts::tick_transit(
-        &mut crew_session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut crew_session, data.balance.worm_transit_time_sec + 0.1);
     assert!(crew_session.outposts[0].crew.is_empty());
     assert!(crew_session.creatures.iter().all(|c| c.tile() == stockpile));
 }
@@ -315,11 +303,7 @@ fn remote_crew_stays_out_of_local_simulation_until_returned() {
 
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
     assert!(session.creatures[0].is_remote());
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     let crew = session
         .creatures
         .iter()
@@ -342,11 +326,7 @@ fn remote_crew_stays_out_of_local_simulation_until_returned() {
     assert_eq!(session.economy.food, 0.0);
 
     assert!(outposts::start_to_shrine(&mut session, &data, outpost_pos));
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     let crew = session
         .creatures
         .iter()
@@ -359,12 +339,9 @@ fn remote_crew_stays_out_of_local_simulation_until_returned() {
     session.outposts[0].active = true;
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
     session.outposts[0].active = false;
-    assert!(outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    )
-    .is_none());
+    assert!(
+        outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1,).is_none()
+    );
     let crew = session
         .creatures
         .iter()
@@ -412,11 +389,7 @@ fn worm_transit_does_not_overfill_remote_crew_capacity() {
     session.economy.ore_stock = 1;
 
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
-    let completed = outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    let completed = outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     let completion = completed.expect("the worm should reach the outpost");
     assert_eq!(completion.direction, TransitDirection::ToOutpost);
     assert_eq!(completion.cargo_units, 6);
@@ -442,11 +415,7 @@ fn worm_transit_keeps_fractional_food_at_home_until_a_whole_unit_is_ready() {
     session.economy.food += 1.0;
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
     assert!((session.economy.food - (data.balance.worm_feed_reserve + 0.5)).abs() < 1e-3);
-    let completed = outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    let completed = outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     let completion = completed.expect("the worm should reach the outpost");
     assert_eq!(completion.direction, TransitDirection::ToOutpost);
     assert_eq!(completion.cargo_units, 1);
@@ -469,11 +438,7 @@ fn worm_transit_appends_new_cargo_to_existing_remote_stacks() {
         &data,
         outpost_pos
     ));
-    simulation::outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    simulation::outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
 
     assert_eq!(session.outposts[0].cargo.get(&Good::Ore), Some(&5));
     assert_eq!(session.outposts[0].cargo.get(&Good::Ingot), Some(&4));

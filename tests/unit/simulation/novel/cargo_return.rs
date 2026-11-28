@@ -18,11 +18,7 @@ fn cargo_only_return_keeps_remote_crew_at_the_outpost() {
     let crew_id = session.creatures[0].id;
 
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     session.outposts[0].cargo.insert(Good::Ore, 4);
 
     assert!(outposts::start_cargo_to_shrine(
@@ -38,11 +34,7 @@ fn cargo_only_return_keeps_remote_crew_at_the_outpost() {
     assert!(session.outposts[0].crew.contains(&crew_id));
     assert!(session.outposts[0].cargo.is_empty());
 
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     assert_eq!(session.economy.ore_stock, 4);
     assert_eq!(session.outposts[0].crew, vec![crew_id]);
     assert_eq!(session.creatures[0].remote_outpost, Some(outpost_pos));
@@ -59,11 +51,7 @@ fn auto_return_starts_when_the_hold_is_full_and_preserves_remote_provisions() {
     let crew_id = session.creatures[0].id;
 
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     let capacity = data.balance.outpost_storage_cap;
     session.outposts[0]
         .cargo
@@ -100,11 +88,7 @@ fn auto_return_flushes_provisions_when_they_fill_the_entire_hold() {
     }
 
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     session.outposts[0]
         .cargo
         .insert(Good::CookedFood, capacity as u32);
@@ -123,11 +107,7 @@ fn auto_return_flushes_provisions_when_they_fill_the_entire_hold() {
     assert_eq!(session.outposts[0].cargo_total(), 0);
     assert_eq!(session.outposts[0].crew.len(), crew_count);
 
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     assert_eq!(session.economy.food, capacity as f32);
     assert_eq!(session.outposts[0].crew.len(), crew_count);
 }
@@ -143,11 +123,7 @@ fn auto_resupply_sends_food_without_dispatching_more_crew() {
     let crew_id = session.creatures[0].id;
 
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     session.outposts[0].cargo.remove(&Good::CookedFood);
     session.outposts[0].auto_resupply_food = true;
     session.economy.food = data.balance.worm_feed_reserve + 3.0;
@@ -178,11 +154,7 @@ fn auto_resupply_respects_a_manual_expedition_pause() {
     session.spawn_creature(&data, "goblin", Job::Carrier);
 
     assert!(outposts::start_to_outpost(&mut session, &data, outpost_pos));
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     session.outposts[0].cargo.remove(&Good::CookedFood);
     session.economy.food = data.balance.worm_feed_reserve + 3.0;
     session.outposts[0].auto_resupply_food = true;
@@ -218,11 +190,7 @@ fn automatic_returns_rotate_across_full_outposts() {
         outposts::start_auto_return_if_full(&mut session, &data),
         Some(first_pos)
     );
-    outposts::tick_transit(
-        &mut session,
-        &data,
-        data.balance.worm_transit_time_sec + 0.1,
-    );
+    outposts::tick_transit(&mut session, data.balance.worm_transit_time_sec + 0.1);
     session.outposts[0].cargo.insert(Good::Ore, capacity);
 
     assert_eq!(
