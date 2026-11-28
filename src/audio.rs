@@ -96,10 +96,4 @@ impl Audio {
             self.set_volume(settings.sfx_volume);
         }
     }
-
-    pub fn save_settings(&self, game_name: &str) {
-        let mut settings = GameSettings::load(game_name);
-        settings.sfx_volume = self.manager.sfx_volume;
-        let _ = settings.save(game_name);
-    }
 }

@@ -630,8 +630,18 @@ impl Game {
             UiAction::AdjustVolume(steps) => {
                 let volume = (self.audio.volume() * 10.0 + steps as f32).round() / 10.0;
                 self.audio.set_volume(volume);
-                self.settings.sfx_volume = volume;
-                self.audio.save_settings(&self.data.config.game_name);
+                self.settings.sfx_volume = self.audio.volume();
+                // The active fullscreen flag may have been suppressed at
+                // browser startup; keep the stored preference on a volume edit.
+                let mut stored = macroquad_toolkit::settings::GameSettings::try_load(
+                    &self.data.config.game_name,
+                )
+                .unwrap_or_else(|_| self.settings.clone());
+                stored.sfx_volume = self.audio.volume();
+                if let Err(error) = stored.save(&self.data.config.game_name) {
+                    self.notifications
+                        .danger(format!("Settings could not be saved: {error}"));
+                }
                 self.audio.play(Sfx::Select);
             }
             UiAction::ZoomCamera(direction) => {

@@ -4,9 +4,9 @@ Reviewed 2026-11-16 against the current source and project plans. Agent-only wor
 ordered by priority: P1 fixes/reliability, then P2 improvements. Verification uses
 local builds and agent-driven input; investigation items are not confirmed bugs.
 
-- [ ] **P1 — Report settings read and write failures.** Distinguish missing preferences from
-  corrupt or unreadable settings, report failed writes without overwriting unrelated preferences,
-  and keep the current session usable.
+- [ ] **P1 — Recover settings read failures without overwriting data.** Distinguish missing
+  preferences from corrupt or unreadable settings, report errors, and protect the stored settings
+  until recovery while keeping the current session usable.
 
 - [ ] **P1 — Finish the agent-run Phase One critical path.** Follow
   `docs/phase-one/PRODUCTION_PLAN.md` from New Warren through food, ore, equipment, Worm Awakened,
@@ -19,7 +19,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   clear active-tool indicator.
 
 - [ ] **P1 — Finish dense inspector reflow.** Check Blacksmith, breeding, Shrine, Stockpile,
-  Outpost, and route details at the documented 800x450 minimum. Keep costs, shortages, job changes,
+  Outpost, and route details at 1920x1080. Keep costs, shortages, job changes,
   and Close/Back reachable; page optional history before shrinking action text.
 
 - [ ] **P2 — Extract the action dispatcher and large HUD functions.** Split `src/game_actions.rs`
