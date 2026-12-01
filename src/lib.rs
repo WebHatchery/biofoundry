@@ -20,8 +20,8 @@ pub fn window_conf() -> Conf {
     capture::capture_window_conf(
         "BIOFOUNDRY",
         "Biofoundry",
-        ui::LOGICAL_WIDTH as i32,
-        ui::LOGICAL_HEIGHT as i32,
+        1920,
+        1080,
     )
 }
 
