@@ -4,8 +4,7 @@
 //! without an audio device (headless capture, muted browsers, etc.).
 
 use macroquad_toolkit::audio::SoundManager;
-use macroquad_toolkit::persistence::load_json_key;
-use macroquad_toolkit::settings::{GameSettings, SETTINGS_KEY};
+use macroquad_toolkit::settings::GameSettings;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Sfx {
@@ -78,22 +77,8 @@ impl Audio {
         self.manager.play_sfx(sfx, vol);
     }
 
-    /// Master sound volume, 0.0–1.0 (per-effect trims multiply on top).
-    pub fn volume(&self) -> f32 {
-        self.manager.sfx_volume
-    }
-
-    pub fn set_volume(&mut self, volume: f32) {
-        self.manager.sfx_volume = volume.clamp(0.0, 1.0);
-    }
-
-    /// Apply the persisted volume, if the player saved one. Leaves the
-    /// startup default untouched when no settings file exists yet — unlike
-    /// `GameSettings::load`, which would silently swap in its own
-    /// (louder) default volume.
-    pub fn load_settings(&mut self, game_name: &str) {
-        if let Ok(settings) = load_json_key::<GameSettings>(game_name, SETTINGS_KEY) {
-            self.set_volume(settings.sfx_volume);
-        }
+    /// Volumes from the shared settings page (master x effects).
+    pub fn apply_settings(&mut self, settings: &GameSettings) {
+        self.manager.apply_settings(settings, true);
     }
 }

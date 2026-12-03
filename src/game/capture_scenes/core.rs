@@ -64,7 +64,7 @@ pub(super) fn begin(game: &mut Game, scene: &str) {
         }
         "settings" => {
             game.transition(StateTransition::BackToMenu);
-            game.settings_open = true;
+            macroquad_toolkit::menu::open_settings();
         }
         "factory" => {
             game.transition(StateTransition::StartWarren);

@@ -259,7 +259,7 @@ pub(super) fn draw_top_bar(
         true,
         mouse,
     ) {
-        actions.push(UiAction::BackToMenu);
+        actions.push(UiAction::OpenMenu);
     }
     if hud_button(
         Rect::new(

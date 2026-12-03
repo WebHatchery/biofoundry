@@ -577,19 +577,11 @@ impl Game {
                 self.audio.play(Sfx::Select);
             }
             UiAction::Load => self.load_game(),
-            UiAction::ToggleSettings => {
-                self.settings_open = !self.settings_open;
+            UiAction::OpenSettings => {
+                macroquad_toolkit::menu::open_settings();
                 self.audio.play(Sfx::Select);
             }
-            UiAction::ToggleFullscreen => {
-                self.settings.toggle_fullscreen();
-                self.settings.sfx_volume = self.audio.volume();
-                if let Err(error) = self.settings.save(&self.data.config.game_name) {
-                    self.notifications
-                        .danger(format!("Settings could not be saved: {error}"));
-                }
-                self.audio.play(Sfx::Select);
-            }
+            UiAction::OpenMenu => macroquad_toolkit::menu::open(),
             UiAction::ToggleHelp => {
                 self.help_open = !self.help_open;
                 self.hud_panel = None;
@@ -627,23 +619,6 @@ impl Game {
                     self.audio.play(Sfx::Select);
                 }
             }
-            UiAction::AdjustVolume(steps) => {
-                let volume = (self.audio.volume() * 10.0 + steps as f32).round() / 10.0;
-                self.audio.set_volume(volume);
-                self.settings.sfx_volume = self.audio.volume();
-                // The active fullscreen flag may have been suppressed at
-                // browser startup; keep the stored preference on a volume edit.
-                let mut stored = macroquad_toolkit::settings::GameSettings::try_load(
-                    &self.data.config.game_name,
-                )
-                .unwrap_or_else(|_| self.settings.clone());
-                stored.sfx_volume = self.audio.volume();
-                if let Err(error) = stored.save(&self.data.config.game_name) {
-                    self.notifications
-                        .danger(format!("Settings could not be saved: {error}"));
-                }
-                self.audio.play(Sfx::Select);
-            }
             UiAction::ZoomCamera(direction) => {
                 let factor = if direction >= 0 {
                     self.camera.config.zoom_in_factor
@@ -653,7 +628,7 @@ impl Game {
                 self.camera
                     .zoom_at(factor, vec2(screen_width(), screen_height()) * 0.5);
             }
-            UiAction::ExitGame => macroquad::miniquad::window::quit(),
+            UiAction::ExitGame => macroquad_toolkit::menu::quit_game(),
         }
     }
 }

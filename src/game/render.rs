@@ -27,9 +27,7 @@ impl Game {
                     &virtual_ui,
                     &self.menu_sprites,
                     self.save_exists,
-                    self.settings_open,
                     self.confirm_new_warren,
-                    &self.settings,
                 );
                 end_virtual_ui_frame();
                 actions

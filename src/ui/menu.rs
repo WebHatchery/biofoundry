@@ -4,7 +4,6 @@ use crate::data::GameData;
 use crate::ui::{UiAction, LOGICAL_HEIGHT, LOGICAL_WIDTH};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::*;
-use macroquad_toolkit::settings::GameSettings;
 use macroquad_toolkit::ui::{
     draw_ui_text_ex, note_neighbour, note_target, touch_area_for_scale, Pointer, VirtualUi,
 };
@@ -29,9 +28,7 @@ pub fn draw(
     ui: &VirtualUi,
     sprites: &MenuSprites,
     save_exists: bool,
-    settings_open: bool,
     confirm_new_warren: bool,
-    settings: &GameSettings,
 ) -> Vec<UiAction> {
     let mut actions = Vec::new();
     let mouse = ui.mouse_position();
@@ -57,9 +54,7 @@ pub fn draw(
         TextStyle::new(22.0, dark::TEXT_DIM).params(),
     );
 
-    if settings_open {
-        draw_settings_panel(mouse, ui.scale, settings, &mut actions);
-    } else {
+    {
         let x = LOGICAL_WIDTH * 0.5 - 130.0;
         let compact = ui.scale.is_finite() && ui.scale < 0.9;
         let menu_button_height = if compact { 72.0 } else { 48.0 };
@@ -73,7 +68,7 @@ pub fn draw(
         let entries: [(&str, bool, UiAction); 4] = [
             ("New Warren", true, new_warren_action),
             ("Continue", save_exists, UiAction::Load),
-            ("Settings", true, UiAction::ToggleSettings),
+            ("Settings", true, UiAction::OpenSettings),
             ("Exit Game", true, UiAction::ExitGame),
         ];
         for (label, enabled, action) in entries {
@@ -194,127 +189,6 @@ pub fn draw_backdrop(sprites: &MenuSprites) {
             ..Default::default()
         },
     );
-}
-
-/// The volume stepper and a Done button, in place of the main menu stack.
-pub fn draw_settings_panel(
-    mouse: Vec2,
-    ui_scale: f32,
-    settings: &GameSettings,
-    actions: &mut Vec<UiAction>,
-) {
-    let compact = ui_scale.is_finite() && ui_scale < 0.9;
-    let panel = if compact {
-        Rect::new(LOGICAL_WIDTH * 0.5 - 210.0, 220.0, 420.0, 360.0)
-    } else {
-        Rect::new(LOGICAL_WIDTH * 0.5 - 170.0, 282.0, 340.0, 236.0)
-    };
-    draw_surface_with_title(
-        panel,
-        Some("Settings"),
-        &SurfaceStyle::new(Color::new(0.07, 0.08, 0.10, 0.96))
-            .with_border(1.0, Color::new(0.38, 0.45, 0.58, 0.55))
-            .with_header(34.0, Color::new(0.09, 0.105, 0.13, 1.0))
-            .with_header_divider(1.0, Color::new(0.38, 0.45, 0.58, 0.4)),
-        TextStyle::new(17.0, dark::TEXT),
-    );
-
-    let y = panel.y + if compact { 94.0 } else { 56.0 };
-    draw_ui_text_ex(
-        "Sound volume",
-        panel.x + 20.0,
-        if compact { panel.y + 54.0 } else { y + 21.0 },
-        TextStyle::new(17.0, dark::TEXT).params(),
-    );
-    let stepper_height = if compact { 72.0 } else { 30.0 };
-    let stepper_width = if compact { 72.0 } else { 36.0 };
-    let stepper_y = y;
-    if menu_button(
-        Rect::new(
-            if compact {
-                panel.x + 80.0
-            } else {
-                panel.right() - 152.0
-            },
-            stepper_y,
-            stepper_width,
-            stepper_height,
-        ),
-        "-",
-        settings.sfx_volume > 0.0,
-        mouse,
-    ) {
-        actions.push(UiAction::AdjustVolume(-1));
-    }
-    draw_text_centered_in_box_ex(
-        &format!("{:.0}%", settings.sfx_volume * 100.0),
-        if compact {
-            panel.x + 174.0
-        } else {
-            panel.right() - 116.0
-        },
-        y,
-        if compact { 120.0 } else { 64.0 },
-        stepper_height,
-        TextStyle::new(16.0, dark::TEXT_BRIGHT),
-    );
-    if menu_button(
-        Rect::new(
-            if compact {
-                panel.right() - 113.0
-            } else {
-                panel.right() - 52.0
-            },
-            stepper_y,
-            stepper_width,
-            stepper_height,
-        ),
-        "+",
-        settings.sfx_volume < 1.0,
-        mouse,
-    ) {
-        actions.push(UiAction::AdjustVolume(1));
-    }
-
-    let fullscreen_y = y + stepper_height + if compact { 20.0 } else { 14.0 };
-    draw_ui_text_ex(
-        "Fullscreen",
-        panel.x + 20.0,
-        fullscreen_y + if compact { 40.0 } else { 20.0 },
-        TextStyle::new(17.0, dark::TEXT).params(),
-    );
-    let fullscreen_button_width = if compact { 210.0 } else { 150.0 };
-    let fullscreen_button_height = if compact { 72.0 } else { 30.0 };
-    if menu_button(
-        Rect::new(
-            panel.right() - fullscreen_button_width - 20.0,
-            fullscreen_y,
-            fullscreen_button_width,
-            fullscreen_button_height,
-        ),
-        &format!(
-            "Fullscreen: {}",
-            if settings.fullscreen { "On" } else { "Off" }
-        ),
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::ToggleFullscreen);
-    }
-
-    if menu_button(
-        Rect::new(
-            panel.x + (panel.w - if compact { 160.0 } else { 120.0 }) * 0.5,
-            panel.bottom() - if compact { 84.0 } else { 46.0 },
-            if compact { 160.0 } else { 120.0 },
-            if compact { 72.0 } else { 32.0 },
-        ),
-        "Done",
-        true,
-        mouse,
-    ) {
-        actions.push(UiAction::ToggleSettings);
-    }
 }
 
 pub fn menu_panel_style() -> SurfaceStyle {

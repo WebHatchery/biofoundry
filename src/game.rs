@@ -18,8 +18,7 @@ use macroquad_toolkit::notifications::{
     NotificationAnchor, NotificationManager, NotificationRenderConfig,
 };
 use macroquad_toolkit::persistence::{slot_backup_exists, slot_exists};
-use macroquad_toolkit::prelude::{begin_virtual_ui_frame, dark, end_virtual_ui_frame, InputState};
-use macroquad_toolkit::settings::GameSettings;
+use macroquad_toolkit::prelude::{begin_virtual_ui_frame, dark, end_virtual_ui_frame};
 mod messages;
 pub use messages::{
     advanced_building_hidden, auto_load_notice, auto_resupply_notice, auto_return_notice,
@@ -51,15 +50,12 @@ pub struct Game {
     events: EventBus<UiAction>,
     notifications: NotificationManager,
     audio: Audio,
-    settings: GameSettings,
     /// Real time not yet consumed by fixed-step sim ticks.
     accumulator: f32,
     /// Edge detector for the famine warning toast.
     famine_announced: bool,
     /// Last frame's camera pose, for the tutorial's "look around" step.
     last_camera: (Vec2, f32),
-    /// The title menu's settings panel is showing.
-    settings_open: bool,
     /// The title menu is confirming replacement of an existing save.
     confirm_new_warren: bool,
     /// The active Warren is confirming replacement with its last checkpoint.
@@ -113,8 +109,19 @@ impl Game {
             if !self.data.tutorial.is_empty() && session.tutorial_step >= self.data.tutorial.len())
     }
 
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
+        use macroquad_toolkit::menu::MenuEvent;
+        match event {
+            // Same autosave-guarded path as the HUD used to take.
+            MenuEvent::ExitToMenu => self.events.push(UiAction::BackToMenu),
+            MenuEvent::SettingsApplied(settings) => self.audio.apply_settings(&settings),
+            MenuEvent::Action(_) => {}
+        }
+    }
+
     pub fn analytics_playing(&self) -> bool {
-        matches!(self.state, GameState::Warren(_)) && !self.paused && !self.settings_open
+        matches!(self.state, GameState::Warren(_)) && !self.paused
     }
 
     pub async fn new() -> Self {
@@ -124,17 +131,7 @@ impl Game {
 
         let camera = Camera2D::with_config(vec2(0.0, 0.0), 1.0, input::camera_config(&data, 1.0));
         let mut audio = Audio::load().await;
-        audio.load_settings(&data.config.game_name);
-        let mut settings = GameSettings::load(&data.config.game_name);
-        settings.sfx_volume = audio.volume();
-        let capture_mode = macroquad_toolkit::capture::capture_requested("BIOFOUNDRY");
-        if capture_mode || cfg!(target_arch = "wasm32") {
-            settings.fullscreen = false;
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        if !capture_mode {
-            settings.apply_display();
-        }
+        audio.apply_settings(&macroquad_toolkit::menu::settings());
         let save_exists = persistence::save_slot_available(
             slot_exists(&data.config.game_name, &data.config.save_slot),
             slot_backup_exists(&data.config.game_name, &data.config.save_slot),
@@ -148,11 +145,9 @@ impl Game {
             events: EventBus::new(),
             notifications: NotificationManager::new(),
             audio,
-            settings,
             accumulator: 0.0,
             famine_announced: false,
             last_camera: (vec2(0.0, 0.0), 1.0),
-            settings_open: false,
             confirm_new_warren: false,
             confirm_load: false,
             help_open: false,
@@ -193,8 +188,8 @@ impl Game {
     }
 
     pub fn update(&mut self, dt: f32) {
+        macroquad_toolkit::menu::set_in_game(matches!(self.state, GameState::Warren(_)));
         self.notifications.update(dt);
-        let input = InputState::capture();
 
         // The camera owns the primary pointer and touch gestures before the
         // HUD turns a release into a world click. A claimed drag is carried
@@ -343,16 +338,16 @@ impl Game {
             if is_key_pressed(KeyCode::F9) {
                 self.events.push(UiAction::RequestLoad);
             }
-            if input.escape_pressed {
-                // Escape backs out of a tool first, then to the menu.
+            // Escape backs out of a tool first; otherwise it opens the
+            // shared pause menu.
+            let escape_target = self.help_open || self.confirm_load || self.mode != UiMode::Inspect;
+            if escape_target && macroquad_toolkit::menu::take_escape() {
                 if self.help_open {
                     self.events.push(UiAction::ToggleHelp);
                 } else if self.confirm_load {
                     self.events.push(UiAction::CancelLoad);
-                } else if self.mode != UiMode::Inspect {
-                    self.mode = self.mode.clone().after_successful_placement();
                 } else {
-                    self.events.push(UiAction::BackToMenu);
+                    self.mode = self.mode.clone().after_successful_placement();
                 }
             }
             // A right-click (not a camera drag) also cancels the tool.
@@ -365,12 +360,8 @@ impl Game {
             {
                 self.mode = UiMode::Inspect;
             }
-        } else if input.escape_pressed {
-            if self.settings_open {
-                self.settings_open = false;
-            } else if self.confirm_new_warren {
-                self.confirm_new_warren = false;
-            }
+        } else if self.confirm_new_warren && macroquad_toolkit::menu::take_escape() {
+            self.confirm_new_warren = false;
         }
 
         if safe_beat_reached {

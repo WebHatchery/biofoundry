@@ -124,8 +124,8 @@ pub enum UiAction {
     CancelLoad,
     Load,
     /// Open/close the settings panel on the title menu.
-    ToggleSettings,
-    ToggleFullscreen,
+    OpenSettings,
+    OpenMenu,
     /// Open/close the revisitable warren field guide.
     ToggleHelp,
     /// Open/close the recent-events view from the field guide.
@@ -137,8 +137,6 @@ pub enum UiAction {
     /// Pause or resume the fixed-timestep simulation while leaving the HUD
     /// and camera interactive.
     TogglePause,
-    /// Nudge the sound volume by this many 10% steps.
-    AdjustVolume(i8),
     /// Zoom the warren camera around the screen centre.
     ZoomCamera(i8),
     ExitGame,
