@@ -52,12 +52,8 @@ pub(super) fn validate(data: &GameData) -> Result<(), String> {
     validate_tutorial(data)?;
     validate_copy(data)?;
 
-    for required_species in ["goblin"] {
-        if !data.species.contains(required_species) {
-            return Err(format!(
-                "species data is missing required id '{required_species}'"
-            ));
-        }
+    if !data.species.contains("goblin") {
+        return Err("species data is missing required id 'goblin'".to_owned());
     }
     for required_building in ["stockpile", "cook_pot", "farm"] {
         if !data.buildings.contains(required_building) {
