@@ -33,13 +33,15 @@ jobs:
       - name: Checkout macroquad-toolkit
         uses: actions/checkout@v4
         with:
-          repository: Kalaith/macroquad-toolkit
+          repository: WebHatchery/macroquad-toolkit
+          ref: 6289055a935eb8ca67ead1e0a1f5504ec9a7f7d6
           path: macroquad-toolkit
 
       - name: Checkout canonical project standards
         uses: actions/checkout@v4
         with:
           repository: WebHatchery/rust_management
+          ref: 76fa8097c433605699d2aba53eda330ef1de0fd7
           path: rust_management
 
       - name: Install Linux build dependencies
@@ -95,13 +97,13 @@ jobs:
         run: cargo fmt --manifest-path Cargo.toml -- --check
 
       - name: Run Clippy
-        run: cargo clippy --manifest-path Cargo.toml --all-targets --all-features -- -D warnings
+        run: cargo clippy --manifest-path Cargo.toml --locked --all-targets --all-features -- -D warnings
 
       - name: Run tests
-        run: cargo test --manifest-path Cargo.toml --all-features
+        run: cargo test --manifest-path Cargo.toml --locked --all-features
 
       - name: Build WebGL release
-        run: cargo build --manifest-path Cargo.toml --release --target wasm32-unknown-unknown
+        run: cargo build --manifest-path Cargo.toml --locked --release --target wasm32-unknown-unknown
         env:
           RUSTFLAGS: "-C link-arg=--allow-undefined"
 
@@ -126,7 +128,8 @@ jobs:
       - name: Checkout macroquad-toolkit
         uses: actions/checkout@v4
         with:
-          repository: Kalaith/macroquad-toolkit
+          repository: WebHatchery/macroquad-toolkit
+          ref: 6289055a935eb8ca67ead1e0a1f5504ec9a7f7d6
           path: macroquad-toolkit
 
       - name: Setup Rust
@@ -149,7 +152,7 @@ jobs:
             ${{ runner.os }}-rust-game-cargo-
 
       - name: Build Windows release
-        run: cargo build --manifest-path Cargo.toml --release
+        run: cargo build --manifest-path Cargo.toml --locked --release
 
       - name: Verify Windows output
         run: |
